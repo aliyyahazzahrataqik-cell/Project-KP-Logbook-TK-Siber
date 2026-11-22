@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Akun – LABSMART</title>
-    <link rel="icon" type="image/png" href="/assets/Logo_uin.png">
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/theme.css">
@@ -609,7 +609,7 @@
     <!-- SIDEBAR -->
     <div class="sidebar">
         <div class="sidebar-brand">
-            <img src="/assets/Logo_uin.png" alt="Logo LABSMART"
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART"
                 onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
             <div class="brand-text">
                 <h2>LABSMART</h2>
@@ -856,8 +856,8 @@
                         const panggilan = (a.nama_panggilan || (a.nama_lengkap ? a.nama_lengkap.split(' ')[0] : 'anak')).toLowerCase().replace(/\s+/g, '');
                         let dobPw = '';
                         if (a.tanggal_lahir) {
-                            const parts = a.tanggal_lahir.split('T')[0].split('-');
-                            if (parts.length === 3) dobPw = `${parts[2]}${parts[1]}${parts[0]}`;
+                            const parts = String(a.tanggal_lahir).split('T')[0].split('-');
+                            if (parts.length === 3) dobPw = `${parts[2].padStart(2, '0')}${parts[1].padStart(2, '0')}${parts[0]}`;
                         }
                         return `<option value="${a.id_anak}" data-nisn="${a.nisn}" data-panggilan="${panggilan}" data-dob="${dobPw}">${a.nama_lengkap} (Panggilan: ${a.nama_panggilan || '-'}) – ${a.nama_kelas}</option>`;
                     }).join('');

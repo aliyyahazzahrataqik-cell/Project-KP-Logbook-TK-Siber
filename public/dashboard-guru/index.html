@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Guru – LABSMART</title>
-    <link rel="icon" type="image/png" href="/assets/Logo_uin.png">
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/theme.css">
@@ -574,7 +574,7 @@
     <!-- Sidebar -->
     <div class="sidebar">
         <div class="sidebar-brand">
-            <img src="/assets/Logo_uin.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
             <div class="brand-text">
                 <h2>LABSMART</h2>
                 <p id="sidebar-role-label">Ruang Pendidik</p>
@@ -783,10 +783,6 @@ window.addEventListener('pageshow', async function(event) {
         }
         return;
     }
-    // Kasus 2: sessionStorage menandai sudah logout (dalam tab yang sama)
-    if (sessionStorage.getItem('kpalya_logged_out') === 'true') {
-        window.location.replace('/login');
-    }
 });
 
 function keluarAplikasi(e) {
@@ -809,15 +805,11 @@ function keluarAplikasi(e) {
 }
 
 async function muatDashboard() {
-    if (sessionStorage.getItem('kpalya_logged_out') === 'true') {
-        let target = '/login';
-        if (window.location.protocol === 'file:') target = '../login/index.html';
-        else if (window.location.pathname.includes('/public/')) target = window.location.origin + '/public/login/index.html';
-        window.location.replace(target);
-        return;
-    }
-
     // Info user & validasi autentikasi
+    const user = await window.renderAppSidebar('dashboard');
+    if (user) {
+        sessionStorage.removeItem('kpalya_logged_out');
+    }
     try {
         const user = await window.renderAppSidebar('dashboard');
         if (user) {

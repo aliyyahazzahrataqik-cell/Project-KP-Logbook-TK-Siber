@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login – LABSMART</title>
-    <link rel="icon" type="image/png" href="/assets/Logo_uin.png">
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -256,7 +256,7 @@
     <div class="login-container">
         
         <div class="login-logo">
-            <img src="/assets/Logo_uin.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=fff&color=0b4928'">
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=fff&color=0b4928'">
             <h1>LABSMART</h1>
         </div>
 
@@ -344,13 +344,17 @@
             el.style.display = 'block';
         }
 
-        // Bersihkan flag logout saat submit
+        // Bersihkan flag logout saat halaman login dibuka & submit form
+        sessionStorage.removeItem('kpalya_logged_out');
         document.querySelector('form').addEventListener('submit', function() {
             sessionStorage.removeItem('kpalya_logged_out');
         });
 
         // Muat captcha saat pertama kali halaman dibuka
-        window.onload = muatCaptchaMath;
+        window.onload = function() {
+            sessionStorage.removeItem('kpalya_logged_out');
+            muatCaptchaMath();
+        };
     </script>
 </body>
 </html>

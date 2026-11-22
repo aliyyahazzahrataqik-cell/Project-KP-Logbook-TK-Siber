@@ -137,3 +137,59 @@ window.addEventListener('pageshow', async function(event) {
         }
     }
 });
+
+// ===================== AUTO-LOGOUT INACTIVITY TIMER (30 MENIT) =====================
+(function() {
+    const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 menit
+    const CHECK_INTERVAL_MS = 10 * 1000; // Cek setiap 10 detik
+    const STORAGE_KEY = 'labsmart_last_activity';
+
+    function updateActivity() {
+        try {
+            localStorage.setItem(STORAGE_KEY, Date.now().toString());
+        } catch(e) {}
+    }
+
+    // Inisialisasi waktu aktivitas saat script dimuat
+    updateActivity();
+
+    // Pantau berbagai interaksi user (klik, ketik, gerakan mouse, scroll, sentuhan layar)
+    const activityEvents = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+    let throttleTimer = null;
+    function handleUserActivity() {
+        if (!throttleTimer) {
+            throttleTimer = setTimeout(() => {
+                updateActivity();
+                throttleTimer = null;
+            }, 3000); // Throttle 3 detik agar hemat performa
+        }
+    }
+
+    activityEvents.forEach(evt => {
+        window.addEventListener(evt, handleUserActivity, { passive: true });
+    });
+
+    // Pengecekan berkala: jika sudah 30 menit tanpa aktivitas, otomatis logout
+    setInterval(() => {
+        try {
+            const lastStr = localStorage.getItem(STORAGE_KEY);
+            if (!lastStr) {
+                updateActivity();
+                return;
+            }
+            const last = parseInt(lastStr, 10);
+            const now = Date.now();
+            if (now - last >= INACTIVITY_TIMEOUT_MS) {
+                // Hapus penanda aktivitas & session lokal
+                localStorage.removeItem(STORAGE_KEY);
+                sessionStorage.clear();
+                sessionStorage.setItem('kpalya_logged_out', 'true');
+
+                // Request logout ke server dan arahkan ke login dengan pemberitahuan
+                fetch('/logout', { method: 'POST' }).finally(() => {
+                    window.location.replace('/login?error=' + encodeURIComponent('Sesi Anda telah berakhir otomatis karena tidak ada aktivitas selama 30 menit. Silakan masuk kembali.'));
+                });
+            }
+        } catch(e) {}
+    }, CHECK_INTERVAL_MS);
+})();

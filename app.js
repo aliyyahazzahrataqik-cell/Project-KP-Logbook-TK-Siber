@@ -49,7 +49,12 @@ app.use(session({
     secret: 'labsmart-secret-key-2026',
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 8 } // 8 jam
+    rolling: true, // Tiap ada aktivitas/request, timer 30 menit diperbarui
+    cookie: {
+        maxAge: 30 * 60 * 1000, // 30 menit (30 * 60 * 1000 ms)
+        httpOnly: true,
+        sameSite: 'lax'
+    }
 }));
 
 // ===================== AUTO-CREATE TABEL PENGUMUMAN =====================
@@ -302,9 +307,14 @@ app.get('/api/captcha-math', (req, res) => {
 
 // POST /login (dengan Proteksi Anti Brute Force & Captcha Matematika)
 app.post('/login', (req, res) => {
-    const { username, password, captcha } = req.body;
+    const rawUsername = req.body.username || '';
+    const rawPassword = req.body.password || '';
+    const captcha = req.body.captcha;
+
+    const username = rawUsername.trim();
+    const password = rawPassword.trim();
     const clientIp = req.ip || req.connection.remoteAddress || 'client';
-    const rateKey = `${clientIp}_${(username || '').toLowerCase()}`;
+    const rateKey = `${clientIp}_${username.toLowerCase()}`;
 
     // 1. Cek Anti Brute Force
     const bruteCheck = checkBruteForce(rateKey);
@@ -333,8 +343,14 @@ app.post('/login', (req, res) => {
     // Reset captcha setelah verifikasi captcha lewat
     req.session.captcha_math = null;
 
-    // 3. Cek Akun di Database
-    const query = `SELECT * FROM users WHERE username = ? LIMIT 1`;
+    // 3. Cek Akun di Database (Case-insensitive & trimmed)
+    const query = `
+        SELECT u.*, a.nama_panggilan, a.tanggal_lahir 
+        FROM users u 
+        LEFT JOIN anak a ON u.id_anak = a.id_anak 
+        WHERE LOWER(TRIM(u.username)) = LOWER(TRIM(?)) 
+        LIMIT 1
+    `;
 
     db.query(query, [username], async (err, results) => {
         if (err) {
@@ -353,15 +369,59 @@ app.post('/login', (req, res) => {
 
         const user = results[0];
 
-        // 4. Verifikasi Password
-        let valid = await bcrypt.compare(password, user.password);
-        // Fleksibilitas untuk login orang tua (misal tanggal lahir berformat 15-01-2020 atau 15/01/2020 menjadi 15012020)
-        if (!valid && password) {
-            const cleanNumeric = password.replace(/[^0-9]/g, '');
-            if (cleanNumeric.length === 8 && cleanNumeric !== password) {
-                valid = await bcrypt.compare(cleanNumeric, user.password);
+        // 4. Verifikasi Password Fleksibel
+        let valid = false;
+
+        // a. Coba password asli (dan lowercase)
+        if (await bcrypt.compare(password, user.password)) valid = true;
+        if (!valid && await bcrypt.compare(password.toLowerCase(), user.password)) valid = true;
+
+        // b. Variasi tanggal lahir jika password berupa angka / format tanggal
+        if (!valid) {
+            const digits = password.replace(/[^0-9]/g, '');
+            if (digits.length === 8) {
+                if (await bcrypt.compare(digits, user.password)) valid = true;
+
+                // Jika user ketik format YYYYMMDD -> coba DDMMYYYY
+                if (!valid) {
+                    const ddmmyyyy = `${digits.substring(6, 8)}${digits.substring(4, 6)}${digits.substring(0, 4)}`;
+                    if (await bcrypt.compare(ddmmyyyy, user.password)) valid = true;
+                }
+            }
+
+            // Jika dipisah tanda pemisah (YYYY-MM-DD atau DD-MM-YYYY)
+            if (!valid) {
+                const parts = password.split(/[-/.]/);
+                if (parts.length === 3) {
+                    let ddmmyyyy = '';
+                    if (parts[0].length === 4) { // YYYY-MM-DD
+                        ddmmyyyy = `${parts[2].padStart(2, '0')}${parts[1].padStart(2, '0')}${parts[0]}`;
+                    } else if (parts[2].length === 4) { // DD-MM-YYYY
+                        ddmmyyyy = `${parts[0].padStart(2, '0')}${parts[1].padStart(2, '0')}${parts[2]}`;
+                    }
+                    if (ddmmyyyy && await bcrypt.compare(ddmmyyyy, user.password)) valid = true;
+                }
             }
         }
+
+        // c. Khusus role orang_tua: dukung tanggal lahir anak langsung dari DB dan nama panggilan anak
+        if (!valid && user.role === 'orang_tua') {
+            if (user.tanggal_lahir) {
+                const rawTgl = String(user.tanggal_lahir).split('T')[0];
+                const tParts = rawTgl.split('-');
+                if (tParts.length === 3) {
+                    const targetDDMMYYYY = `${tParts[2].padStart(2, '0')}${tParts[1].padStart(2, '0')}${tParts[0]}`;
+                    const inputDigits = password.replace(/[^0-9]/g, '');
+                    if (inputDigits === targetDDMMYYYY) valid = true;
+                }
+            }
+            if (!valid && user.nama_panggilan) {
+                if (password.toLowerCase() === user.nama_panggilan.toLowerCase().trim()) {
+                    valid = true;
+                }
+            }
+        }
+
         if (!valid) {
             const failRecord = recordFailedAttempt(rateKey);
             if (failRecord.lockedUntil) {

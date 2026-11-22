@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Siswa – LABSMART</title>
-    <link rel="icon" type="image/png" href="/assets/Logo_uin.png">
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/theme.css">
@@ -765,7 +765,7 @@
     <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <img src="/assets/Logo_uin.png" alt="Logo LABSMART"
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART"
                 onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
             <div class="brand-text">
                 <h2>LABSMART</h2>
@@ -1153,16 +1153,22 @@
 
         function formatTglIndo(tglStr) {
             if (!tglStr) return '-';
-            const d = new Date(tglStr);
-            if (isNaN(d.getTime())) return tglStr;
-            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            const cleanStr = String(tglStr).split('T')[0];
+            const parts = cleanStr.split('-');
+            if (parts.length === 3) {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const mIndex = parseInt(parts[1], 10) - 1;
+                return `${parseInt(parts[2], 10)} ${months[mIndex] || parts[1]} ${parts[0]}`;
+            }
+            return tglStr;
         }
 
         function formatPwDob(tglStr) {
             if (!tglStr) return '-';
-            const parts = tglStr.split('T')[0].split('-');
+            const cleanStr = String(tglStr).split('T')[0];
+            const parts = cleanStr.split('-');
             if (parts.length === 3) {
-                return `${parts[2]}${parts[1]}${parts[0]}`;
+                return `${parts[2].padStart(2, '0')}${parts[1].padStart(2, '0')}${parts[0]}`;
             }
             return tglStr.replace(/[^0-9]/g, '');
         }

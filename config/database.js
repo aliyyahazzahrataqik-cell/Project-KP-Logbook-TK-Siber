@@ -5,6 +5,7 @@ const db = mysql.createPool({
     user: 'root',
     password: '',
     database: 'logbook_tk',
+    dateStrings: true, // Mengembalikan tipe DATE/DATETIME sebagai string langsung agar tidak bergeser zona waktu
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,

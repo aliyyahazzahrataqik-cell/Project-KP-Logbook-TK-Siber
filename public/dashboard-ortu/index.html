@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -7,7 +7,7 @@
     <meta name="description"
         content="Dashboard Orang Tua – LABSMART (Labschool Management and Academic Record Technology). Pantau kegiatan dan perkembangan anak Anda.">
     <title>Dashboard Orang Tua – LABSMART</title>
-    <link rel="icon" type="image/png" href="/assets/Logo_uin.png">
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/theme.css">
@@ -828,7 +828,7 @@
     <!-- ===== SIDEBAR ===== -->
     <div class="sidebar">
         <div class="sidebar-brand">
-            <img src="/assets/Logo_uin.png" alt="Logo LABSMART"
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART"
                 onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
             <div class="brand-text">
                 <h2>LABSMART</h2>
@@ -1018,16 +1018,14 @@
     <script>
         // ===== AUTH GUARD =====
         window.addEventListener('pageshow', async function (event) {
-            if (event.persisted) {
-                try {
-                    const r = await fetch('/api/me', { cache: 'no-store' });
-                    if (!r.ok) window.location.replace('/login');
-                } catch (e) {
+            try {
+                const r = await fetch('/api/me', { cache: 'no-store' });
+                if (!r.ok) {
                     window.location.replace('/login');
+                } else {
+                    sessionStorage.removeItem('kpalya_logged_out');
                 }
-                return;
-            }
-            if (sessionStorage.getItem('kpalya_logged_out') === 'true') {
+            } catch (e) {
                 window.location.replace('/login');
             }
         });
@@ -1062,15 +1060,11 @@
         let profilAnak = null;
 
         async function muatDashboard() {
-            if (sessionStorage.getItem('kpalya_logged_out') === 'true') {
-                window.location.replace('/login');
-                return;
-            }
-
             // 1. Info user & sidebar seragam
             try {
                 const user = await window.renderAppSidebar('dashboard');
                 if (user) {
+                    sessionStorage.removeItem('kpalya_logged_out');
                     const uname = user.username || 'Orang Tua';
                     document.getElementById('header-greeting').textContent = `Selamat datang, ${uname}!`;
                 }

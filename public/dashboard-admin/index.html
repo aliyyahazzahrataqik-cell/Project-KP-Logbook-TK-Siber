@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin – LABSMART</title>
-    <link rel="icon" type="image/png" href="/assets/Logo_uin.png">
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/theme.css">
@@ -568,7 +568,7 @@
     <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <img src="/assets/Logo_uin.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
             <div class="brand-text">
                 <h2>LABSMART</h2>
                 <p>Panel Administrator</p>
@@ -737,9 +737,6 @@
                 }
                 return;
             }
-            if (sessionStorage.getItem('kpalya_logged_out') === 'true') {
-                window.location.replace('/login');
-            }
         });
 
         // FUNGSI LOGOUT LANGSUNG (Pastikan benar-benar langsung keluar dan session dihancurkan)
@@ -756,6 +753,7 @@
             // Validasi sesi & inisialisasi sidebar seragam
             const user = await window.renderAppSidebar('dashboard');
             if (user) {
+                sessionStorage.removeItem('kpalya_logged_out');
                 const uname = user.username || 'Admin';
                 document.getElementById('header-sub').textContent = `Selamat datang kembali, ${uname}! Kelola sistem TK SIBER dengan mudah.`;
             }
