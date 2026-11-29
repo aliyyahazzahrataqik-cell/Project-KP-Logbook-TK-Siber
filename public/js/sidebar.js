@@ -66,6 +66,9 @@ window.renderAppSidebar = async function(activeKey) {
                     <a href="/kelola-anak" class="menu-item ${activeKey === 'kelola-anak' ? 'active' : ''}">
                         <i class="fa-solid fa-children"></i> Kelola Anak
                     </a>
+                    <a href="/kelola-absensi" class="menu-item ${activeKey === 'kelola-absensi' ? 'active' : ''}">
+                        <i class="fa-solid fa-clipboard-user"></i> Kelola Absensi
+                    </a>
                     <a href="/kelola-jadwal" class="menu-item ${activeKey === 'kelola-jadwal' ? 'active' : ''}">
                         <i class="fa-solid fa-calendar-days"></i> Kelola Jadwal
                     </a>
@@ -85,6 +88,9 @@ window.renderAppSidebar = async function(activeKey) {
                     </a>
                     <a href="/kelola-anak" class="menu-item ${activeKey === 'kelola-anak' ? 'active' : ''}">
                         <i class="fa-solid fa-children"></i> Kelola Anak
+                    </a>
+                    <a href="/kelola-absensi" class="menu-item ${activeKey === 'kelola-absensi' ? 'active' : ''}">
+                        <i class="fa-solid fa-clipboard-user"></i> Kelola Absensi
                     </a>
                     <a href="/kelola-jadwal" class="menu-item ${activeKey === 'kelola-jadwal' ? 'active' : ''}">
                         <i class="fa-solid fa-calendar-days"></i> Kelola Jadwal

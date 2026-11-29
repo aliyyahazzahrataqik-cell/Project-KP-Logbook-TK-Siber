@@ -651,6 +651,15 @@
                     <p>Pengumuman & Berita</p>
                 </div>
             </div>
+            <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='/kelola-absensi'" title="Kelola Absensi Siswa">
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </div>
+                <div class="stat-info">
+                    <h2 id="stat-absensi">–</h2>
+                    <p>Kehadiran Siswa Hari Ini</p>
+                </div>
+            </div>
         </div>
 
         <!-- Cards Row -->
@@ -773,6 +782,19 @@
                     if (resP.ok) {
                         const listP = await resP.json();
                         document.getElementById('stat-pengumuman').textContent = listP.length;
+                    }
+                } catch(e) {}
+
+                // Muat count absensi hari ini
+                try {
+                    const resS = await fetch('/api/dashboard-stats');
+                    if (resS.ok) {
+                        const stats = await resS.json();
+                        if (stats.absensi_hari_ini && stats.absensi_hari_ini.total_absen > 0) {
+                            document.getElementById('stat-absensi').textContent = `${stats.absensi_hari_ini.hadir} Hadir`;
+                        } else {
+                            document.getElementById('stat-absensi').textContent = 'Belum Absen';
+                        }
                     }
                 } catch(e) {}
 

@@ -174,6 +174,40 @@ CREATE TABLE dokumentasi (
 );
 
 -- =========================================
+-- TABEL ABSENSI SISWA
+-- =========================================
+CREATE TABLE absensi (
+    id_absensi INT AUTO_INCREMENT PRIMARY KEY,
+    id_anak INT NOT NULL,
+    id_kelas INT NOT NULL,
+    tanggal DATE NOT NULL,
+    status ENUM('Hadir', 'Sakit', 'Izin', 'Alpa') NOT NULL DEFAULT 'Hadir',
+    keterangan VARCHAR(255) NULL,
+    created_by INT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_anak)
+        REFERENCES anak(id_anak)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (id_kelas)
+        REFERENCES kelas(id_kelas)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (created_by)
+        REFERENCES users(id_user)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL,
+
+    UNIQUE KEY unique_absensi_anak_harian (id_anak, tanggal)
+);
+
+-- =========================================
 -- TABEL MENU MAKAN
 -- =========================================
 CREATE TABLE menu_makan (

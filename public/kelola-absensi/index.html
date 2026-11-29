@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Absensi – LABSMART</title>
+    <link rel="icon" type="image/png" href="/assets/Logo_TK.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        :root {
+            --sidebar-bg: #18302b;
+            --sidebar-active: #2a5a50;
+            --text-dark: #124b3c;
+            --text-muted: #5a7366;
+            --bg-color: #f4f6f5;
+            --card-bg: #ffffff;
+            --accent: #124b3c;
+            --accent-light: #d6ead2;
+            --accent-hover: #1b6351;
+            --border-color: #e5e9e6;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            color: #1f2937;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 26px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-brand img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-brand p {
+            font-size: 12px;
+            font-weight: 400;
+            color: #d1d5db;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            margin-top: 15px;
+            flex: 1;
+            gap: 4px;
+            padding: 0 10px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8c9b93;
+            padding: 12px 14px 4px 14px;
+            font-weight: 700;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 18px;
+            color: #e2e8e4;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 10px;
+            transition: all 0.15s ease;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.07);
+            color: white;
+        }
+
+        .menu-item.active {
+            background-color: var(--sidebar-active);
+            color: white;
+        }
+
+        .sidebar-footer {
+            padding: 15px 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ff9b9b;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+        }
+
+        .sidebar-logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #ffc4c4;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 32px 40px 60px;
+            width: calc(100% - 250px);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .title-area h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .title-area p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .user-profile-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 6px 16px 6px 8px;
+            border-radius: 50px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #18302b, #2a5a50);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 9px;
+            height: 9px;
+            background: #22c55e;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .profile-role {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        /* ===== TABS & CONTROL BAR ===== */
+        .controls-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-item label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .select-input, .date-input {
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            background: #fafbfa;
+            outline: none;
+            transition: all 0.2s;
+            min-width: 160px;
+        }
+
+        .select-input:focus, .date-input:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(18, 75, 60, 0.12);
+        }
+
+        .btn-tab-group {
+            display: flex;
+            background: #eef2ef;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .btn-tab {
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #5a7366;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-tab.active {
+            background: white;
+            color: var(--text-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        /* ===== STATS ROW ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue   { background: #e0f2fe; color: #0284c7; }
+        .icon-green  { background: #dcfce7; color: #16a34a; }
+        .icon-amber  { background: #fef3c7; color: #d97706; }
+        .icon-cyan   { background: #e0e7ff; color: #4f46e5; }
+        .icon-red    { background: #fee2e2; color: #dc2626; }
+
+        .stat-val {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #111827;
+        }
+
+        .stat-lbl {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== TABEL CARD ===== */
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .table-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafbfa;
+        }
+
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-quick-all {
+            background: #eef7f2;
+            color: var(--text-dark);
+            border: 1px solid #c8e4d4;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .btn-quick-all:hover {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #fafbfa;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f1f4f2;
+            font-size: 13.5px;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #fafcfb;
+        }
+
+        .student-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #eef5f1;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+            border: 1px solid #d5e5db;
+        }
+
+        .student-info h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .student-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        /* Radio Toggle Kehadiran */
+        .status-toggle-group {
+            display: inline-flex;
+            background: #f3f4f6;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 3px;
+        }
+
+        .status-btn {
+            padding: 6px 14px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-btn:hover {
+            color: #111;
+        }
+
+        .status-btn.active-hadir {
+            background: #16a34a;
+            color: white;
+            box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
+        }
+
+        .status-btn.active-sakit {
+            background: #d97706;
+            color: white;
+            box-shadow: 0 2px 4px rgba(217, 119, 6, 0.25);
+        }
+
+        .status-btn.active-izin {
+            background: #4f46e5;
+            color: white;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.25);
+        }
+
+        .status-btn.active-alpa {
+            background: #dc2626;
+            color: white;
+            box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
+        }
+
+        .input-keterangan {
+            width: 100%;
+            padding: 7px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            color: #374151;
+            outline: none;
+            background: #fafbfa;
+            transition: all 0.2s;
+        }
+
+        .input-keterangan:focus {
+            background: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(18, 75, 60, 0.1);
+        }
+
+        /* ===== SAVE ACTION BAR ===== */
+        .bottom-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-radius: 16px;
+            padding: 18px 26px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+            position: sticky;
+            bottom: 20px;
+            z-index: 50;
+        }
+
+        .action-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        .btn-save-attendance {
+            background: #124b3c;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(18, 75, 60, 0.25);
+            transition: all 0.15s;
+        }
+
+        .btn-save-attendance:hover {
+            background: #0d382d;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(18, 75, 60, 0.35);
+        }
+
+        .btn-save-attendance:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Badge Rekapitulasi */
+        .badge-rate {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rate-high { background: #dcfce7; color: #15803d; }
+        .rate-med  { background: #fef3c7; color: #b45309; }
+        .rate-low  { background: #fee2e2; color: #b91c1c; }
+
+        /* Notifikasi Toast */
+        .alert-box {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            animation: slideIn 0.25s ease-out;
+        }
+
+        .alert-success { background: #15803d; color: white; }
+        .alert-error   { background: #dc2626; color: white; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <img src="/assets/Logo_TK.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
+            <div class="brand-text">
+                <h2>LABSMART</h2>
+                <p id="sidebar-role-label">Sistem Presensi</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu" id="sidebar-nav">
+            <!-- Sidebar dinamis di-render oleh /js/sidebar.js -->
+        </nav>
+
+        <div class="sidebar-footer">
+            <button type="button" class="sidebar-logout-btn" onclick="keluarAplikasi(event)">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="title-area">
+                <h1>Kelola Absensi Siswa</h1>
+                <p id="top-subtitle">Pencatatan & pemantauan presensi harian siswa per kelas</p>
+            </div>
+            <div class="user-profile-card">
+                <div class="profile-avatar" id="avatar-initial">A</div>
+                <div class="profile-details">
+                    <span class="profile-name" id="user-display-name">Memuat...</span>
+                    <span class="profile-role" id="user-role-label">Guru</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Card (Kelas, Tanggal, Tab Mode) -->
+        <div class="controls-card">
+            <div class="controls-row">
+                <div class="filter-group">
+                    <div class="filter-item">
+                        <label for="select-kelas"><i class="fa-solid fa-chalkboard"></i> Pilih Kelas</label>
+                        <select id="select-kelas" class="select-input" onchange="gantiKelasAtauTanggal()">
+                            <option value="">Memuat kelas...</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item" id="filter-date-wrap">
+                        <label for="input-tanggal"><i class="fa-solid fa-calendar-day"></i> Tanggal Absen</label>
+                        <input type="date" id="input-tanggal" class="date-input" onchange="gantiKelasAtauTanggal()">
+                    </div>
+
+                    <div class="filter-item" id="filter-bulan-wrap" style="display: none;">
+                        <label for="select-bulan"><i class="fa-solid fa-calendar-check"></i> Bulan Rekap</label>
+                        <select id="select-bulan" class="select-input" onchange="muatRekapBulanan()">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-tab-group">
+                    <button type="button" class="btn-tab active" id="tab-harian" onclick="pindahTab('harian')">
+                        <i class="fa-solid fa-user-check"></i> Input Harian
+                    </button>
+                    <button type="button" class="btn-tab" id="tab-rekap" onclick="pindahTab('rekap')">
+                        <i class="fa-solid fa-chart-pie"></i> Rekap Bulanan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid (Harian) -->
+        <div class="stats-grid" id="stats-harian-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <div class="stat-val" id="stat-total">0</div>
+                    <div class="stat-lbl">Total Siswa</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-green"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <div class="stat-val" id="stat-hadir">0</div>
+                    <div class="stat-lbl">Hadir</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-amber"><i class="fa-solid fa-face-frown"></i></div>
+                <div>
+                    <div class="stat-val" id="stat-sakit">0</div>
+                    <div class="stat-lbl">Sakit</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-cyan"><i class="fa-solid fa-envelope-open-text"></i></div>
+                <div>
+                    <div class="stat-val" id="stat-izin">0</div>
+                    <div class="stat-lbl">Izin</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-red"><i class="fa-solid fa-circle-xmark"></i></div>
+                <div>
+                    <div class="stat-val" id="stat-alpa">0</div>
+                    <div class="stat-lbl">Alpa</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Tabel Input Absen Harian -->
+        <div id="section-harian">
+            <div class="table-card">
+                <div class="table-header">
+                    <h3><i class="fa-solid fa-clipboard-list" style="color: #124b3c;"></i> Daftar Hadir Siswa — <span id="nama-kelas-display">-</span></h3>
+                    <button type="button" class="btn-quick-all" onclick="tandaiSemuaHadir()">
+                        <i class="fa-solid fa-check-double"></i> Tandai Semua Hadir
+                    </button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">No</th>
+                            <th style="width: 320px;">Siswa</th>
+                            <th style="width: 360px;">Status Kehadiran</th>
+                            <th>Keterangan (Opsional)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-absensi">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 40px; color: #6b7280;">
+                                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: #124b3c; margin-bottom: 8px;"></i>
+                                <p>Memuat data absensi...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Sticky Action Bar -->
+            <div class="bottom-action-bar">
+                <div class="action-info">
+                    <i class="fa-solid fa-circle-info" style="color: #124b3c; font-size: 18px;"></i>
+                    <span id="label-status-simpan">Pilih status untuk setiap siswa, lalu klik Simpan.</span>
+                </div>
+                <button type="button" class="btn-save-attendance" id="btn-simpan" onclick="simpanAbsensi()">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Absensi
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 2: Tabel Rekap Bulanan -->
+        <div id="section-rekap" style="display: none;">
+            <div class="table-card">
+                <div class="table-header">
+                    <h3><i class="fa-solid fa-table-list" style="color: #124b3c;"></i> Rekapitulasi Kehadiran Siswa</h3>
+                    <span style="font-size: 13px; color: #5a7366; font-weight: 600;" id="label-periode-rekap">-</span>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">No</th>
+                            <th>Nama Siswa</th>
+                            <th style="text-align: center;">Hadir</th>
+                            <th style="text-align: center;">Sakit</th>
+                            <th style="text-align: center;">Izin</th>
+                            <th style="text-align: center;">Alpa</th>
+                            <th style="text-align: center;">Persentase</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-rekap">
+                        <!-- Diisi via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Alert Notification -->
+    <div class="alert-box" id="alert-box">
+        <i class="fa-solid fa-circle-check" id="alert-icon"></i>
+        <span id="alert-message">Pesan notifikasi</span>
+    </div>
+
+    <!-- Script Unified Sidebar & Page Logic -->
+    <script src="/js/sidebar.js"></script>
+    <script>
+        let listSiswaAbsensi = [];
+        let tabAktif = 'harian';
+
+        // Inisialisasi Halaman
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Pasang sidebar terpadu
+            try {
+                await window.renderAppSidebar('kelola-absensi');
+            } catch (e) { }
+
+            // Set default tanggal hari ini
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('input-tanggal').value = today;
+
+            // Set default bulan sekarang di rekap
+            const currentMonth = new Date().getMonth() + 1;
+            document.getElementById('select-bulan').value = currentMonth;
+
+            // Muat daftar kelas
+            await muatDaftarKelas();
+        });
+
+        // Muat Daftar Kelas dari Backend
+        async function muatDaftarKelas() {
+            const select = document.getElementById('select-kelas');
+            try {
+                const res = await fetch('/api/kelas');
+                if (!res.ok) throw new Error('Gagal memuat kelas');
+                const kelases = await res.json();
+
+                select.innerHTML = '';
+                kelases.forEach((k, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = k.id_kelas;
+                    opt.textContent = `${k.nama_kelas} (${k.tahun_ajaran || '2026/2027'})`;
+                    if (idx === 0) opt.selected = true;
+                    select.appendChild(opt);
+                });
+
+                if (kelases.length > 0) {
+                    await muatAbsensiHarian();
+                } else {
+                    select.innerHTML = '<option value="">Belum ada kelas</option>';
+                    document.getElementById('tbody-absensi').innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px;">Belum ada kelas terdaftar.</td></tr>';
+                }
+            } catch (err) {
+                console.error(err);
+                select.innerHTML = '<option value="">Gagal memuat kelas</option>';
+            }
+        }
+
+        // Pindah Tab (Input Harian vs Rekap Bulanan)
+        function pindahTab(tab) {
+            tabAktif = tab;
+            const btnHarian = document.getElementById('tab-harian');
+            const btnRekap = document.getElementById('tab-rekap');
+            const secHarian = document.getElementById('section-harian');
+            const secRekap = document.getElementById('section-rekap');
+            const dateWrap = document.getElementById('filter-date-wrap');
+            const bulanWrap = document.getElementById('filter-bulan-wrap');
+            const statsHarian = document.getElementById('stats-harian-grid');
+
+            if (tab === 'harian') {
+                btnHarian.classList.add('active');
+                btnRekap.classList.remove('active');
+                secHarian.style.display = 'block';
+                secRekap.style.display = 'none';
+                dateWrap.style.display = 'flex';
+                bulanWrap.style.display = 'none';
+                statsHarian.style.display = 'grid';
+            } else {
+                btnHarian.classList.remove('active');
+                btnRekap.classList.add('active');
+                secHarian.style.display = 'none';
+                secRekap.style.display = 'block';
+                dateWrap.style.display = 'none';
+                bulanWrap.style.display = 'flex';
+                statsHarian.style.display = 'none';
+                muatRekapBulanan();
+            }
+        }
+
+        function gantiKelasAtauTanggal() {
+            if (tabAktif === 'harian') {
+                muatAbsensiHarian();
+            } else {
+                muatRekapBulanan();
+            }
+        }
+
+        // Muat Data Absensi Siswa Harian
+        async function muatAbsensiHarian() {
+            const id_kelas = document.getElementById('select-kelas').value;
+            const tanggal = document.getElementById('input-tanggal').value;
+            const tbody = document.getElementById('tbody-absensi');
+            const kelasDisplay = document.getElementById('nama-kelas-display');
+
+            const kelasSelect = document.getElementById('select-kelas');
+            const selectedText = kelasSelect.options[kelasSelect.selectedIndex] ? kelasSelect.options[kelasSelect.selectedIndex].text : '';
+            kelasDisplay.textContent = selectedText;
+
+            if (!id_kelas) return;
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 40px; color: #6b7280;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: #124b3c; margin-bottom: 8px;"></i>
+                        <p>Memuat data absensi...</p>
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const res = await fetch(`/api/absensi?id_kelas=${id_kelas}&tanggal=${tanggal}`);
+                if (!res.ok) throw new Error('Gagal mengambil data absensi');
+                const data = await res.json();
+
+                listSiswaAbsensi = data.siswa || [];
+
+                // Update Statistik
+                updateStatsHarian(data.stats);
+
+                // Render Baris Siswa
+                renderTabelHarian(listSiswaAbsensi);
+
+                const statusLabel = document.getElementById('label-status-simpan');
+                if (data.stats && data.stats.sudah_diabsen > 0) {
+                    statusLabel.innerHTML = `<i class="fa-solid fa-check" style="color:#16a34a;"></i> Absensi tanggal ini <strong>sudah tersimpan</strong> (${data.stats.sudah_diabsen} siswa). Anda dapat mengubah lalu simpan ulang.`;
+                } else {
+                    statusLabel.innerHTML = `<i class="fa-solid fa-clock" style="color:#d97706;"></i> Absensi tanggal ini <strong>belum tersimpan</strong>.`;
+                }
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: #ef4444;">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size: 24px; margin-bottom: 8px;"></i>
+                            <p style="font-weight: 700;">Gagal memuat absensi dari server</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Render Baris Tabel Harian
+        function renderTabelHarian(siswaList) {
+            const tbody = document.getElementById('tbody-absensi');
+            if (siswaList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: #6b7280;">
+                            <i class="fa-solid fa-user-xmark" style="font-size: 28px; margin-bottom: 8px;"></i>
+                            <p style="font-weight: 600;">Belum ada siswa di kelas ini.</p>
+                            <span style="font-size: 13px;">Silakan tambahkan siswa di menu Kelola Siswa terlebih dahulu.</span>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = siswaList.map((s, idx) => {
+                const currentStatus = s.status || 'Hadir';
+                const currentKet = s.keterangan || '';
+                const initial = (s.nama_lengkap || 'A').charAt(0).toUpperCase();
+
+                return `
+                    <tr data-id-anak="${s.id_anak}">
+                        <td style="text-align: center; font-weight: 600; color: #9ca3af;">${idx + 1}</td>
+                        <td>
+                            <div class="student-cell">
+                                <div class="student-avatar">${initial}</div>
+                                <div class="student-info">
+                                    <h4>${escapeHtml(s.nama_lengkap)}</h4>
+                                    <p>Panggilan: <strong>${escapeHtml(s.nama_panggilan || '-')}</strong> · NISN: ${escapeHtml(s.nisn || '-')}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="status-toggle-group" id="group-${s.id_anak}">
+                                <button type="button" class="status-btn ${currentStatus === 'Hadir' ? 'active-hadir' : ''}" onclick="setStatus(${s.id_anak}, 'Hadir')">
+                                    <i class="fa-solid fa-circle-check"></i> Hadir
+                                </button>
+                                <button type="button" class="status-btn ${currentStatus === 'Sakit' ? 'active-sakit' : ''}" onclick="setStatus(${s.id_anak}, 'Sakit')">
+                                    <i class="fa-solid fa-face-frown"></i> Sakit
+                                </button>
+                                <button type="button" class="status-btn ${currentStatus === 'Izin' ? 'active-izin' : ''}" onclick="setStatus(${s.id_anak}, 'Izin')">
+                                    <i class="fa-solid fa-envelope-open-text"></i> Izin
+                                </button>
+                                <button type="button" class="status-btn ${currentStatus === 'Alpa' ? 'active-alpa' : ''}" onclick="setStatus(${s.id_anak}, 'Alpa')">
+                                    <i class="fa-solid fa-circle-xmark"></i> Alpa
+                                </button>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" class="input-keterangan" id="ket-${s.id_anak}" 
+                                placeholder="Keterangan sakit/izin..." 
+                                value="${escapeHtml(currentKet)}" 
+                                oninput="updateKeteranganMemory(${s.id_anak}, this.value)">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Set status per siswa
+        function setStatus(id_anak, statusBaru) {
+            const group = document.getElementById(`group-${id_anak}`);
+            if (!group) return;
+
+            const btns = group.querySelectorAll('.status-btn');
+            btns.forEach(b => {
+                b.className = 'status-btn';
+            });
+
+            const targetBtn = Array.from(btns).find(b => b.textContent.includes(statusBaru));
+            if (targetBtn) {
+                targetBtn.classList.add(`active-${statusBaru.toLowerCase()}`);
+            }
+
+            // Update memori list
+            const item = listSiswaAbsensi.find(s => s.id_anak === id_anak);
+            if (item) {
+                item.status = statusBaru;
+            }
+
+            // Hitung ulang statistik live
+            hitungUlangStatLive();
+        }
+
+        function updateKeteranganMemory(id_anak, val) {
+            const item = listSiswaAbsensi.find(s => s.id_anak === id_anak);
+            if (item) {
+                item.keterangan = val;
+            }
+        }
+
+        // Tombol Cepat: Tandai Semua Hadir
+        function tandaiSemuaHadir() {
+            listSiswaAbsensi.forEach(s => {
+                setStatus(s.id_anak, 'Hadir');
+            });
+            showAlert('success', 'Semua siswa ditandai Hadir! Klik "Simpan Absensi" untuk menyimpan ke database.');
+        }
+
+        // Hitung ulang statistik harian di kartu atas
+        function hitungUlangStatLive() {
+            const stats = {
+                total: listSiswaAbsensi.length,
+                hadir: listSiswaAbsensi.filter(s => (s.status || 'Hadir') === 'Hadir').length,
+                sakit: listSiswaAbsensi.filter(s => s.status === 'Sakit').length,
+                izin: listSiswaAbsensi.filter(s => s.status === 'Izin').length,
+                alpa: listSiswaAbsensi.filter(s => s.status === 'Alpa').length
+            };
+            updateStatsHarian(stats);
+        }
+
+        function updateStatsHarian(stats) {
+            if (!stats) return;
+            document.getElementById('stat-total').textContent = stats.total || 0;
+            document.getElementById('stat-hadir').textContent = stats.hadir || 0;
+            document.getElementById('stat-sakit').textContent = stats.sakit || 0;
+            document.getElementById('stat-izin').textContent = stats.izin || 0;
+            document.getElementById('stat-alpa').textContent = stats.alpa || 0;
+        }
+
+        // Simpan Absensi Massal ke Server
+        async function simpanAbsensi() {
+            const id_kelas = document.getElementById('select-kelas').value;
+            const tanggal = document.getElementById('input-tanggal').value;
+            const btnSimpan = document.getElementById('btn-simpan');
+
+            if (!id_kelas || !tanggal) {
+                showAlert('error', 'Silakan pilih kelas dan tanggal terlebih dahulu');
+                return;
+            }
+
+            if (listSiswaAbsensi.length === 0) {
+                showAlert('error', 'Tidak ada siswa untuk diabsen pada kelas ini');
+                return;
+            }
+
+            const items = listSiswaAbsensi.map(s => {
+                const ketInput = document.getElementById(`ket-${s.id_anak}`);
+                return {
+                    id_anak: s.id_anak,
+                    status: s.status || 'Hadir',
+                    keterangan: ketInput ? ketInput.value.trim() : (s.keterangan || '')
+                };
+            });
+
+            btnSimpan.disabled = true;
+            btnSimpan.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...';
+
+            try {
+                const res = await fetch('/api/absensi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_kelas: parseInt(id_kelas), tanggal, items })
+                });
+
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'Gagal menyimpan absensi');
+
+                showAlert('success', json.message || 'Absensi berhasil disimpan!');
+                document.getElementById('label-status-simpan').innerHTML = `<i class="fa-solid fa-check" style="color:#16a34a;"></i> Absensi tanggal ini <strong>berhasil disimpan</strong> (${items.length} siswa).`;
+            } catch (err) {
+                console.error(err);
+                showAlert('error', err.message || 'Terjadi kesalahan saat menyimpan absensi');
+            } finally {
+                btnSimpan.disabled = false;
+                btnSimpan.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Absensi';
+            }
+        }
+
+        // Muat Rekapitulasi Bulanan
+        async function muatRekapBulanan() {
+            const id_kelas = document.getElementById('select-kelas').value;
+            const bulan = document.getElementById('select-bulan').value;
+            const tbody = document.getElementById('tbody-rekap');
+            const lblPeriode = document.getElementById('label-periode-rekap');
+
+            if (!id_kelas) return;
+
+            const namaBulan = document.getElementById('select-bulan').options[document.getElementById('select-bulan').selectedIndex].text;
+            const tahun = new Date().getFullYear();
+            lblPeriode.textContent = `Periode: ${namaBulan} ${tahun}`;
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #6b7280;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: #124b3c; margin-bottom: 8px;"></i>
+                        <p>Memuat rekapitulasi kehadiran...</p>
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const res = await fetch(`/api/absensi/rekap?id_kelas=${id_kelas}&bulan=${bulan}&tahun=${tahun}`);
+                if (!res.ok) throw new Error('Gagal memuat rekap');
+                const data = await res.json();
+                const rekapList = data.rekap || [];
+
+                if (rekapList.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px;">Belum ada siswa di kelas ini.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = rekapList.map((r, idx) => {
+                    const totalTercatat = r.total_hari_tercatat || 0;
+                    const hadir = r.total_hadir || 0;
+                    const sakit = r.total_sakit || 0;
+                    const izin = r.total_izin || 0;
+                    const alpa = r.total_alpa || 0;
+
+                    let rate = 0;
+                    if (totalTercatat > 0) {
+                        rate = Math.round((hadir / totalTercatat) * 100);
+                    }
+
+                    let badgeClass = 'rate-high';
+                    if (totalTercatat === 0) badgeClass = 'rate-med';
+                    else if (rate < 75) badgeClass = 'rate-low';
+                    else if (rate < 90) badgeClass = 'rate-med';
+
+                    return `
+                        <tr>
+                            <td style="text-align: center; color: #9ca3af; font-weight: 600;">${idx + 1}</td>
+                            <td>
+                                <strong>${escapeHtml(r.nama_lengkap)}</strong>
+                                <span style="display:block; font-size:12px; color:#5a7366;">Panggilan: ${escapeHtml(r.nama_panggilan || '-')}</span>
+                            </td>
+                            <td style="text-align: center; font-weight: 700; color: #16a34a;">${hadir} hari</td>
+                            <td style="text-align: center; font-weight: 700; color: #d97706;">${sakit} hari</td>
+                            <td style="text-align: center; font-weight: 700; color: #4f46e5;">${izin} hari</td>
+                            <td style="text-align: center; font-weight: 700; color: #dc2626;">${alpa} hari</td>
+                            <td style="text-align: center;">
+                                <span class="badge-rate ${badgeClass}">
+                                    ${totalTercatat > 0 ? `${rate}%` : 'Belum ada data'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#ef4444;">Gagal memuat rekap kehadiran.</td></tr>';
+            }
+        }
+
+        // Tampilkan Notifikasi Toast
+        function showAlert(type, message) {
+            const box = document.getElementById('alert-box');
+            const icon = document.getElementById('alert-icon');
+            const msg = document.getElementById('alert-message');
+
+            box.className = `alert-box alert-${type}`;
+            icon.className = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation';
+            msg.innerHTML = message;
+            box.style.display = 'flex';
+
+            setTimeout(() => {
+                box.style.display = 'none';
+            }, 3500);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+
+</html>

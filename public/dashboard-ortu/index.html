@@ -907,6 +907,46 @@
             </div>
         </div>
 
+        <!-- Kartu Kehadiran Hari Ini & Rangkuman Kehadiran -->
+        <div class="attendance-card" id="child-attendance-card" style="display:none; margin-bottom: 24px; background: white; border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; border-bottom: 1px solid #f1f4f2; padding-bottom: 14px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: #eef7f2; color: #124b3c; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                        <i class="fa-solid fa-clipboard-user"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 800; color: var(--text-dark); margin: 0;">Presensi & Kehadiran Ananda</h3>
+                        <p style="font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0;" id="absen-tanggal-hari-ini">Hari ini</p>
+                    </div>
+                </div>
+                <div id="badge-status-hari-ini">
+                    <span style="font-size: 13px; font-weight: 700; color: #6b7280; background: #f3f4f6; padding: 6px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-clock"></i> Memuat status...
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats Ringkasan Kehadiran -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;" id="grid-stats-ortu">
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; text-align: center;">
+                    <div style="font-size: 20px; font-weight: 800; color: #15803d;" id="stat-ortu-hadir">0</div>
+                    <div style="font-size: 11px; font-weight: 700; color: #166534; text-transform: uppercase;">Hadir</div>
+                </div>
+                <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; text-align: center;">
+                    <div style="font-size: 20px; font-weight: 800; color: #b45309;" id="stat-ortu-sakit">0</div>
+                    <div style="font-size: 11px; font-weight: 700; color: #92400e; text-transform: uppercase;">Sakit</div>
+                </div>
+                <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 12px 14px; text-align: center;">
+                    <div style="font-size: 20px; font-weight: 800; color: #4338ca;" id="stat-ortu-izin">0</div>
+                    <div style="font-size: 11px; font-weight: 700; color: #3730a3; text-transform: uppercase;">Izin</div>
+                </div>
+                <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; text-align: center;">
+                    <div style="font-size: 20px; font-weight: 800; color: #b91c1c;" id="stat-ortu-alpa">0</div>
+                    <div style="font-size: 11px; font-weight: 700; color: #991b1b; text-transform: uppercase;">Alpa</div>
+                </div>
+            </div>
+        </div>
+
         <!-- Dashboard Grid -->
         <div class="dashboard-grid">
 
@@ -1109,12 +1149,73 @@
 
             // 3. Load semua data paralel
             await Promise.allSettled([
+                muatAbsensiOrtu(),
                 muatJadwal(),
                 muatMenuMakan(),
                 muatLogbook(),
                 muatCatatan(),
                 muatDokumentasi()
             ]);
+        }
+
+        // ===== PRESENSI & KEHADIRAN ANANDA =====
+        async function muatAbsensiOrtu() {
+            const card = document.getElementById('child-attendance-card');
+            const badge = document.getElementById('badge-status-hari-ini');
+            const tglEl = document.getElementById('absen-tanggal-hari-ini');
+
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            tglEl.textContent = now.toLocaleDateString('id-ID', options);
+
+            try {
+                const res = await fetch('/api/ortu/absensi');
+                if (!res.ok) throw new Error('Gagal memuat absensi');
+                const data = await res.json();
+
+                card.style.display = 'block';
+
+                // Status Hari ini
+                const hariIni = data.hari_ini;
+                if (hariIni) {
+                    const st = (hariIni.status || '').toLowerCase();
+                    let colorBg = '#dcfce7', colorText = '#15803d', icon = 'fa-circle-check', ket = '';
+                    if (st === 'sakit') {
+                        colorBg = '#fef3c7'; colorText = '#b45309'; icon = 'fa-face-frown';
+                    } else if (st === 'izin') {
+                        colorBg = '#e0e7ff'; colorText = '#4338ca'; icon = 'fa-envelope-open-text';
+                    } else if (st === 'alpa') {
+                        colorBg = '#fee2e2'; colorText = '#b91c1c'; icon = 'fa-circle-xmark';
+                    }
+
+                    if (hariIni.keterangan) {
+                        ket = ` <span style="font-size:11.5px; opacity:0.85;">(${escapeHtml(hariIni.keterangan)})</span>`;
+                    }
+
+                    badge.innerHTML = `
+                        <span style="font-size: 13.5px; font-weight: 800; color: ${colorText}; background: ${colorBg}; padding: 7px 16px; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px;">
+                            <i class="fa-solid ${icon}"></i> Ananda Tercatat <strong>${hariIni.status}</strong> Hari Ini${ket}
+                        </span>
+                    `;
+                } else {
+                    badge.innerHTML = `
+                        <span style="font-size: 13px; font-weight: 600; color: #6b7280; background: #f3f4f6; padding: 6px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-clock"></i> Belum ada catatan absen hari ini
+                        </span>
+                    `;
+                }
+
+                // Statistik
+                const stats = data.stats || {};
+                document.getElementById('stat-ortu-hadir').textContent = stats.hadir || 0;
+                document.getElementById('stat-ortu-sakit').textContent = stats.sakit || 0;
+                document.getElementById('stat-ortu-izin').textContent = stats.izin || 0;
+                document.getElementById('stat-ortu-alpa').textContent = stats.alpa || 0;
+
+            } catch (err) {
+                console.error(err);
+                card.style.display = 'none';
+            }
         }
 
         function showEmptyStates() {
@@ -1275,6 +1376,9 @@
                     ${isAnak
                             ? `<span style="position:absolute;top:8px;left:8px;background:rgba(34,197,94,0.92);color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;backdrop-filter:blur(4px);box-shadow:0 2px 4px rgba(0,0,0,0.25);"><i class="fa-solid fa-star"></i> Khusus ${escapeHtml(d.nama_anak)}</span>`
                             : `<span style="position:absolute;top:8px;left:8px;background:rgba(18,75,60,0.85);color:white;font-size:9.5px;font-weight:600;padding:3px 8px;border-radius:10px;backdrop-filter:blur(4px);"><i class="fa-solid fa-users"></i> Umum Kelas</span>`}
+                    <button type="button" class="btn-quick-dl" title="Unduh Foto Ini" onclick="event.stopPropagation(); unduhFotoLangsung('${imgSrc}', '${escapeHtml(caption)}')" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);border:none;color:white;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);transition:all 0.2s;" onmouseover="this.style.background='#16a34a';this.style.transform='scale(1.1)'" onmouseout="this.style.background='rgba(0,0,0,0.6)';this.style.transform='scale(1)'">
+                        <i class="fa-solid fa-download" style="font-size:12px;"></i>
+                    </button>
                     <div class="doc-overlay">
                         <div style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(caption)}</div>
                         <div style="font-size:9.5px;opacity:0.85;">${formatTanggalPendek(d.tanggal)}</div>
@@ -1488,11 +1592,41 @@
         function bukaLightboxOrtu(src, caption) {
             document.getElementById('lightbox-ortu-img').src = src;
             document.getElementById('lightbox-ortu-title').textContent = caption || 'Dokumentasi Kegiatan';
+            // Update tombol download di lightbox
+            const dlBtn = document.getElementById('lightbox-dl-btn');
+            if (dlBtn) {
+                dlBtn.onclick = () => unduhFotoLangsung(src, caption);
+            }
             document.getElementById('modal-lightbox-ortu').classList.add('active');
         }
 
         function tutupLightboxOrtu() {
             document.getElementById('modal-lightbox-ortu').classList.remove('active');
+        }
+
+        // ===== DOWNLOAD FOTO DOKUMENTASI =====
+        async function unduhFotoLangsung(src, caption) {
+            try {
+                const res = await fetch(src);
+                if (!res.ok) throw new Error('Gagal mengambil foto');
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const ext = src.split('.').pop().split('?')[0] || 'jpg';
+                const namaFile = (caption || 'dokumentasi')
+                    .replace(/[^a-zA-Z0-9\s\-_]/g, '')
+                    .trim()
+                    .replace(/\s+/g, '_')
+                    .substring(0, 50);
+                a.download = `${namaFile || 'dokumentasi'}.${ext}`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                alert('Gagal mengunduh foto. Silakan coba lagi.');
+            }
         }
 
         function escapeHtml(str) {
@@ -1515,9 +1649,16 @@
                 style="width: 100%; max-height: 75vh; object-fit: contain; display: block; background: #000;">
             <div
                 style="padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; color: white; background: #1f2937;">
-                <span id="lightbox-ortu-title" style="font-size: 13.5px; font-weight: 600;">Dokumentasi</span>
-                <button type="button" onclick="tutupLightboxOrtu()"
-                    style="background: none; border: none; color: white; font-size: 20px; cursor: pointer; line-height: 1;"><i class="fa-solid fa-xmark"></i></button>
+                <span id="lightbox-ortu-title" style="font-size: 13.5px; font-weight: 600; flex: 1; margin-right: 12px;">Dokumentasi</span>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button id="lightbox-dl-btn" type="button"
+                        style="background:#16a34a; border:none; color:white; padding:7px 15px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background 0.2s;"
+                        onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">
+                        <i class="fa-solid fa-download"></i> Unduh Foto
+                    </button>
+                    <button type="button" onclick="tutupLightboxOrtu()"
+                        style="background: none; border: none; color: white; font-size: 20px; cursor: pointer; line-height: 1;"><i class="fa-solid fa-xmark"></i></button>
+                </div>
             </div>
         </div>
     </div>

@@ -126,6 +126,29 @@ db.query("SHOW COLUMNS FROM anak LIKE 'tanggal_lahir'", (err, rows) => {
     }
 });
 
+// Auto-create tabel absensi jika belum ada
+const createAbsensiTableSql = `
+CREATE TABLE IF NOT EXISTS absensi (
+    id_absensi INT AUTO_INCREMENT PRIMARY KEY,
+    id_anak INT NOT NULL,
+    id_kelas INT NOT NULL,
+    tanggal DATE NOT NULL,
+    status ENUM('Hadir', 'Sakit', 'Izin', 'Alpa') NOT NULL DEFAULT 'Hadir',
+    keterangan VARCHAR(255) NULL,
+    created_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_anak) REFERENCES anak(id_anak) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_kelas) REFERENCES kelas(id_kelas) ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES users(id_user) ON UPDATE CASCADE ON DELETE SET NULL,
+    UNIQUE KEY unique_absensi_anak_harian (id_anak, tanggal)
+);
+`;
+db.query(createAbsensiTableSql, (err) => {
+    if (err) console.error("Gagal memastikan tabel absensi:", err.message);
+    else console.log("Tabel absensi siap digunakan! 📋");
+});
+
 // ===================== AUTH GUARD =====================
 function setNoCache(res) {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -150,9 +173,17 @@ function requireAuth(req, res, next) {
 function requireRole(...roles) {
     const guruAllowed = [
         '/dashboard-guru',
+        '/kelola-kelas',
+        '/kelola-anak',
+        '/kelola-absensi',
+        '/kelola-jadwal',
+        '/kelola-menu',
+        '/kelola-logbook',
+        '/detail-logbook',
         '/api/dashboard-stats',
         '/api/kelas',
         '/api/anak',
+        '/api/absensi',
         '/api/jadwal',
         '/api/logbook',
         '/api/catatan-anak',
@@ -232,6 +263,10 @@ app.get('/kelola-anak', requireRole('admin', 'guru'), (req, res) => {
 
 app.get('/kelola-logbook', requireRole('admin', 'guru'), (req, res) => {
     res.sendFile(__dirname + '/public/kelola-logbook/index.html');
+});
+
+app.get('/kelola-absensi', requireRole('admin', 'guru'), (req, res) => {
+    res.sendFile(__dirname + '/public/kelola-absensi/index.html');
 });
 
 app.get('/detail-logbook', requireRole('admin', 'guru'), (req, res) => {
@@ -1656,15 +1691,209 @@ app.get('/api/ortu/logbook/:id', requireApiOrtu, (req, res) => {
     });
 });
 
+// ===================== API ABSENSI SISWA =====================
+
+// GET /api/ortu/absensi — riwayat absensi anak khusus akun orang tua
+app.get('/api/ortu/absensi', requireApiOrtu, (req, res) => {
+    resolveIdAnak(req, (id_anak) => {
+        if (!id_anak) return res.status(400).json({ error: 'Akun belum ditautkan ke data anak' });
+
+        const query = `
+            SELECT ab.id_absensi, ab.tanggal, ab.status, ab.keterangan, ab.created_at,
+                   k.nama_kelas
+            FROM absensi ab
+            JOIN kelas k ON ab.id_kelas = k.id_kelas
+            WHERE ab.id_anak = ?
+            ORDER BY ab.tanggal DESC
+            LIMIT 60
+        `;
+        db.query(query, [id_anak], (err, rows) => {
+            if (err) {
+                console.error('Error ortu absensi:', err);
+                return res.status(500).json({ error: 'Gagal mengambil data absensi' });
+            }
+
+            const stats = { hadir: 0, sakit: 0, izin: 0, alpa: 0, total: rows.length };
+            rows.forEach(r => {
+                const s = (r.status || '').toLowerCase();
+                if (stats[s] !== undefined) stats[s]++;
+            });
+
+            // Cek status hari ini
+            const todayStr = new Date().toISOString().split('T')[0];
+            const hariIni = rows.find(r => String(r.tanggal).split('T')[0] === todayStr) || null;
+
+            res.json({
+                hari_ini: hariIni,
+                stats,
+                riwayat: rows
+            });
+        });
+    });
+});
+
+// GET /api/absensi — daftar absensi per kelas & tanggal
+app.get('/api/absensi', requireRole('admin', 'guru'), (req, res) => {
+    const id_kelas = req.query.id_kelas;
+    const tanggal = req.query.tanggal || new Date().toISOString().split('T')[0];
+
+    if (!id_kelas) {
+        return res.status(400).json({ error: 'Parameter id_kelas wajib disertakan' });
+    }
+
+    const query = `
+        SELECT 
+            a.id_anak, a.nama_lengkap, a.nama_panggilan, a.nisn, a.jenis_kelamin,
+            k.id_kelas, k.nama_kelas,
+            ab.id_absensi, ab.tanggal,
+            COALESCE(ab.status, 'Hadir') AS status,
+            ab.keterangan,
+            (ab.id_absensi IS NOT NULL) AS sudah_diabsen
+        FROM anak a
+        JOIN kelas k ON a.id_kelas = k.id_kelas
+        LEFT JOIN absensi ab ON a.id_anak = ab.id_anak AND ab.tanggal = ?
+        WHERE a.id_kelas = ?
+        ORDER BY a.nama_lengkap ASC
+    `;
+
+    db.query(query, [tanggal, id_kelas], (err, rows) => {
+        if (err) {
+            console.error('Error get absensi:', err);
+            return res.status(500).json({ error: 'Gagal memuat absensi' });
+        }
+
+        const stats = {
+            total: rows.length,
+            hadir: 0,
+            sakit: 0,
+            izin: 0,
+            alpa: 0,
+            sudah_diabsen: rows.filter(r => r.sudah_diabsen).length
+        };
+
+        rows.forEach(r => {
+            const s = (r.status || '').toLowerCase();
+            if (stats[s] !== undefined) stats[s]++;
+        });
+
+        res.json({
+            tanggal,
+            id_kelas: parseInt(id_kelas),
+            stats,
+            siswa: rows
+        });
+    });
+});
+
+// POST /api/absensi — simpan / perbarui absensi sekelas (bulk upsert)
+app.post('/api/absensi', requireRole('admin', 'guru'), (req, res) => {
+    const { id_kelas, tanggal, items } = req.body;
+
+    if (!id_kelas || !tanggal || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: 'Data absensi tidak lengkap' });
+    }
+
+    const createdBy = req.session.user ? req.session.user.id : null;
+    const validStatuses = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
+
+    const values = items.map(item => {
+        let status = item.status || 'Hadir';
+        if (!validStatuses.includes(status)) status = 'Hadir';
+        const ket = item.keterangan ? String(item.keterangan).trim().substring(0, 255) : null;
+        return [item.id_anak, id_kelas, tanggal, status, ket, createdBy];
+    });
+
+    const query = `
+        INSERT INTO absensi (id_anak, id_kelas, tanggal, status, keterangan, created_by)
+        VALUES ?
+        ON DUPLICATE KEY UPDATE 
+            status = VALUES(status),
+            keterangan = VALUES(keterangan),
+            created_by = VALUES(created_by),
+            updated_at = NOW()
+    `;
+
+    db.query(query, [values], (err, result) => {
+        if (err) {
+            console.error('Error simpan absensi:', err);
+            return res.status(500).json({ error: 'Gagal menyimpan absensi' });
+        }
+        res.json({
+            success: true,
+            message: `Absensi ${items.length} siswa berhasil disimpan!`,
+            affected: result.affectedRows
+        });
+    });
+});
+
+// GET /api/absensi/rekap — rekapitulasi absensi bulanan per kelas
+app.get('/api/absensi/rekap', requireRole('admin', 'guru'), (req, res) => {
+    const { id_kelas, bulan, tahun } = req.query;
+    if (!id_kelas) return res.status(400).json({ error: 'Parameter id_kelas wajib disertakan' });
+
+    const now = new Date();
+    const targetBulan = bulan ? String(bulan).padStart(2, '0') : String(now.getMonth() + 1).padStart(2, '0');
+    const targetTahun = tahun || String(now.getFullYear());
+    const filterPeriode = `${targetTahun}-${targetBulan}-%`;
+
+    const query = `
+        SELECT 
+            a.id_anak, a.nama_lengkap, a.nama_panggilan, a.nisn,
+            COUNT(CASE WHEN ab.status = 'Hadir' THEN 1 END) AS total_hadir,
+            COUNT(CASE WHEN ab.status = 'Sakit' THEN 1 END) AS total_sakit,
+            COUNT(CASE WHEN ab.status = 'Izin' THEN 1 END) AS total_izin,
+            COUNT(CASE WHEN ab.status = 'Alpa' THEN 1 END) AS total_alpa,
+            COUNT(ab.id_absensi) AS total_hari_tercatat
+        FROM anak a
+        LEFT JOIN absensi ab ON a.id_anak = ab.id_anak AND ab.tanggal LIKE ?
+        WHERE a.id_kelas = ?
+        GROUP BY a.id_anak
+        ORDER BY a.nama_lengkap ASC
+    `;
+
+    db.query(query, [filterPeriode, id_kelas], (err, rows) => {
+        if (err) return res.status(500).json({ error: 'Gagal mengambil rekap absensi' });
+        res.json({
+            bulan: targetBulan,
+            tahun: targetTahun,
+            id_kelas: parseInt(id_kelas),
+            rekap: rows
+        });
+    });
+});
+
 // ===================== API DASHBOARD STATS =====================
 
 app.get('/api/dashboard-stats', requireRole('admin', 'guru'), (req, res) => {
     const hariSekarang = new Date().toLocaleDateString('id-ID', { weekday: 'long' });
+    const tglHariIni = new Date().toISOString().split('T')[0];
 
     const queries = {
         kegiatan: `SELECT COUNT(*) AS total FROM jadwal WHERE hari = ?`,
         anak: `SELECT COUNT(*) AS total FROM anak`,
-        kelas: `SELECT COUNT(*) AS total FROM kelas`
+        kelas: `SELECT COUNT(*) AS total FROM kelas`,
+        absensi: `SELECT 
+            COUNT(CASE WHEN status = 'Hadir' THEN 1 END) AS hadir,
+            COUNT(CASE WHEN status = 'Sakit' THEN 1 END) AS sakit,
+            COUNT(CASE WHEN status = 'Izin' THEN 1 END) AS izin,
+            COUNT(CASE WHEN status = 'Alpa' THEN 1 END) AS alpa,
+            COUNT(*) AS total_absen
+        FROM absensi WHERE tanggal = ?`,
+        absensi_per_kelas: `SELECT 
+            k.id_kelas,
+            k.nama_kelas,
+            k.tahun_ajaran,
+            COUNT(DISTINCT a.id_anak) AS total_siswa,
+            COUNT(DISTINCT CASE WHEN ab.status = 'Hadir' THEN ab.id_anak END) AS hadir,
+            COUNT(DISTINCT CASE WHEN ab.status = 'Sakit' THEN ab.id_anak END) AS sakit,
+            COUNT(DISTINCT CASE WHEN ab.status = 'Izin' THEN ab.id_anak END) AS izin,
+            COUNT(DISTINCT CASE WHEN ab.status = 'Alpa' THEN ab.id_anak END) AS alpa,
+            COUNT(DISTINCT ab.id_anak) AS total_sudah_diabsen
+        FROM kelas k
+        LEFT JOIN anak a ON a.id_kelas = k.id_kelas
+        LEFT JOIN absensi ab ON ab.id_anak = a.id_anak AND ab.tanggal = ?
+        GROUP BY k.id_kelas
+        ORDER BY k.nama_kelas ASC`
     };
 
     const results = {};
@@ -1683,6 +1912,16 @@ app.get('/api/dashboard-stats', requireRole('admin', 'guru'), (req, res) => {
 
     db.query(queries.kelas, (err, rows) => {
         results.total_kelas = err ? 0 : rows[0].total;
+        if (++done === total) res.json(results);
+    });
+
+    db.query(queries.absensi, [tglHariIni], (err, rows) => {
+        results.absensi_hari_ini = err ? { hadir: 0, sakit: 0, izin: 0, alpa: 0, total_absen: 0 } : rows[0];
+        if (++done === total) res.json(results);
+    });
+
+    db.query(queries.absensi_per_kelas, [tglHariIni], (err, rows) => {
+        results.absensi_per_kelas = err ? [] : rows;
         if (++done === total) res.json(results);
     });
 });
