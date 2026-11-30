@@ -7,7 +7,7 @@ const bcrypt = require('bcryptjs');
 const db = require('./config/database');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // ===================== KONFIGURASI UPLOAD DOKUMENTASI =====================
 const uploadDir = path.join(__dirname, 'public', 'uploads');
