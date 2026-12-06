@@ -636,13 +636,48 @@
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .sidebar {
-                display: none;
+            .controls-card {
+                padding: 16px;
             }
-            .main-content {
-                margin-left: 0;
+            .controls-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group {
                 width: 100%;
-                padding: 20px;
+            }
+            .filter-item {
+                flex: 1;
+                min-width: 140px;
+            }
+            .select-input, .date-input {
+                width: 100%;
+                min-width: 0;
+            }
+            .btn-tab-group {
+                width: 100%;
+            }
+            .btn-tab {
+                flex: 1;
+                justify-content: center;
+                padding: 9px 10px;
+                font-size: 13px;
+            }
+            .table-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 16px;
+            }
+            .bottom-action-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 14px 16px;
+                bottom: 10px;
+            }
+            .btn-save-attendance {
+                justify-content: center;
+                width: 100%;
             }
         }
     </style>
@@ -784,6 +819,7 @@
                     </button>
                 </div>
 
+                <div class="table-container">
                 <table>
                     <thead>
                         <tr>
@@ -802,6 +838,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <!-- Bottom Sticky Action Bar -->
@@ -824,6 +861,7 @@
                     <span style="font-size: 13px; color: #5a7366; font-weight: 600;" id="label-periode-rekap">-</span>
                 </div>
 
+                <div class="table-container">
                 <table>
                     <thead>
                         <tr>
@@ -840,6 +878,7 @@
                         <!-- Diisi via JS -->
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 

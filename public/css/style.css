@@ -11,6 +11,8 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 80px;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -18,6 +20,8 @@ body {
     color: #1a3a35;
     background: #f2f4f0;
     -webkit-font-smoothing: antialiased;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 a {
@@ -89,6 +93,21 @@ a {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.mobile-nav-toggle {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #cddad4;
+    background: #ffffff;
+    color: #1a3a35;
+    font-size: 17px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 .nav-link {
@@ -628,29 +647,82 @@ a {
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
     .navbar {
         height: auto;
-        padding: 14px 0;
-        position: relative;
+        min-height: 64px;
+        padding: 10px 0;
     }
 
     .navbar-content {
-        flex-direction: column;
-        gap: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .logo {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .logo-brand {
+        min-width: 0;
+    }
+
+    .logo-sub {
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    .mobile-nav-toggle {
+        display: inline-flex;
     }
 
     .nav-menu {
-        flex-wrap: wrap;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 4px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-menu.mobile-open {
+        display: flex;
+    }
+
+    .nav-link {
+        width: 100%;
+        padding: 10px 12px;
+    }
+
+    .login-btn {
+        width: 100%;
         justify-content: center;
+        margin-left: 0;
+        margin-top: 4px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 0 16px;
     }
 
     .hero {
-        padding: 48px 0 56px;
+        padding: 36px 0 44px;
     }
 
     .hero-left h1 {
-        font-size: 30px;
+        font-size: 28px;
+    }
+
+    .hero-desc {
+        font-size: 14.5px;
+    }
+
+    .hero-image-card img {
+        height: 210px;
     }
 
     .hero-actions {
@@ -658,14 +730,56 @@ a {
         align-items: flex-start;
     }
 
+    .jadwal-section,
+    .menu-makan-section,
+    .pengumuman-section {
+        padding: 44px 0 52px;
+    }
+
+    .section-header h2 {
+        font-size: 22px;
+    }
+
     .jadwal-grid {
         grid-template-columns: 1fr;
+    }
+
+    .pengumuman-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .info-bar {
+        align-items: flex-start;
+        font-size: 12.5px;
+        padding: 12px 14px;
+    }
+
+    .info-bar svg {
+        flex-shrink: 0;
+        margin-top: 2px;
     }
 
     .footer-content {
         flex-direction: column;
         gap: 12px;
         text-align: center;
+    }
+
+    .landing-modal-overlay {
+        padding: 12px;
+    }
+
+    .landing-modal {
+        max-height: 92vh;
+        border-radius: 16px;
+    }
+
+    .landing-modal-header,
+    .landing-modal-body,
+    .landing-modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
     }
 }
 
@@ -896,6 +1010,7 @@ a {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
 }
 
 .kelas-filter-btn {

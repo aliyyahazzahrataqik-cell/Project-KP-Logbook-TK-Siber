@@ -560,6 +560,11 @@
             .cards-row {
                 grid-template-columns: 1fr;
             }
+            .card-head {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 16px 18px;
+            }
         }
     </style>
 </head>
@@ -632,7 +637,7 @@
         </header>
 
         <!-- Stats -->
-        <div class="stats-grid" style="max-width: 720px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="stats-grid" style="max-width: 720px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
             <div class="stat-card">
                 <div class="stat-icon icon-blue">
                     <i class="fa-solid fa-users"></i>
@@ -673,6 +678,7 @@
                         Kelola Akun <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
+                <div class="table-container">
                 <table>
                     <thead>
                         <tr>
@@ -688,6 +694,7 @@
                         </td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <!-- Card 2: Panduan & Info Keamanan Sistem -->

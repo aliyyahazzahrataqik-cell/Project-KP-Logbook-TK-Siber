@@ -30,7 +30,11 @@
                 </div>
             </div>
 
-            <nav class="nav-menu">
+            <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <nav class="nav-menu" id="landing-nav-menu">
                 <a href="#beranda" id="nav-beranda" class="nav-link active">
                     <i class="fa-solid fa-house"></i>
                     Beranda
@@ -665,6 +669,26 @@
                 current.classList.add('active');
             }
         });
+
+        // Toggle menu navigasi mobile pada landing page
+        const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+        const landingNavMenu = document.getElementById('landing-nav-menu');
+        if (mobileNavToggle && landingNavMenu) {
+            mobileNavToggle.addEventListener('click', () => {
+                const isOpen = landingNavMenu.classList.toggle('mobile-open');
+                mobileNavToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                mobileNavToggle.innerHTML = isOpen
+                    ? '<i class="fa-solid fa-xmark"></i>'
+                    : '<i class="fa-solid fa-bars"></i>';
+            });
+            landingNavMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    landingNavMenu.classList.remove('mobile-open');
+                    mobileNavToggle.setAttribute('aria-expanded', 'false');
+                    mobileNavToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+                });
+            });
+        }
 
         // Jalankan fetch pengumuman
         muatPengumumanLanding();

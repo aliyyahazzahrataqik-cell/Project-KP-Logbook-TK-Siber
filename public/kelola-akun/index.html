@@ -601,6 +601,27 @@
             color: #16a34a;
             border: 1px solid #bbf7d0;
         }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+            .tab-btn {
+                flex: 1;
+                min-width: 100px;
+                padding: 9px 12px;
+                font-size: 13px;
+            }
+            .card-head {
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 16px 18px;
+            }
+            .btn-tambah {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 
@@ -689,6 +710,7 @@
                     <i class="fa-solid fa-user-plus"></i> Tambah Akun
                 </button>
             </div>
+            <div class="table-container">
             <table>
                 <thead>
                     <tr>
@@ -706,6 +728,7 @@
                     </tr>
                 </tbody>
             </table>
+            </div>
         </div>
 
     </div>

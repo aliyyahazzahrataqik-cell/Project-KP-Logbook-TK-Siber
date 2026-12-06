@@ -160,7 +160,7 @@
 
         .kelas-footer {
             padding: 10px 16px 14px;
-            display: flex; gap: 8px;
+            display: flex; gap: 8px; flex-wrap: wrap;
         }
         .btn-link {
             flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -236,6 +236,24 @@
         .toast i { font-size: 17px; color: var(--accent); }
         .toast.error i { color: var(--danger); }
         @keyframes slideIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+
+        @media (max-width: 900px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            .kelas-grid {
+                grid-template-columns: 1fr;
+            }
+            .topbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 16px;
+            }
+            .btn-primary {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>

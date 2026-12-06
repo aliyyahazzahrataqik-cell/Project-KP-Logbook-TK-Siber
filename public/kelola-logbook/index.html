@@ -1070,6 +1070,52 @@
             background: #e5e7eb;
             margin: 8px 0;
         }
+
+        @media (max-width: 900px) {
+            .info-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 18px 20px;
+            }
+            .info-card-stats {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            .info-stat {
+                text-align: left;
+            }
+            .filter-section {
+                padding: 18px 16px;
+            }
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group {
+                min-width: 0;
+                width: 100%;
+            }
+            .filter-buttons {
+                width: 100%;
+            }
+            .btn-filter {
+                flex: 1;
+                justify-content: center;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .btn-tambah {
+                width: 100%;
+                justify-content: center;
+            }
+            .detail-meta {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>

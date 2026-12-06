@@ -512,6 +512,7 @@
 
         .logbook-detail {
             flex: 1;
+            min-width: 0;
         }
 
         .logbook-detail .lb-title {
@@ -787,15 +788,6 @@
         }
 
         @media (max-width: 768px) {
-            .sidebar {
-                display: none;
-            }
-
-            .main-content {
-                margin-left: 0;
-                padding: 20px 16px;
-            }
-
             .child-profile-card {
                 flex-direction: column;
                 text-align: center;
@@ -818,6 +810,12 @@
 
             .modal-doc-grid {
                 grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #grid-stats-ortu {
+                grid-template-columns: repeat(2, 1fr) !important;
             }
         }
     </style>

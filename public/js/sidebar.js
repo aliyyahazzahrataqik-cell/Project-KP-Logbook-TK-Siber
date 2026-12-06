@@ -4,7 +4,110 @@
  * Menjamin keseragaman navigasi, ikon lengkap, warna, logo, dan hak akses di seluruh halaman.
  */
 
+(function initMobileNavigation() {
+    function setup() {
+        const sidebar = document.querySelector('.sidebar');
+        if (!sidebar) return;
+
+        // 1. Inject mobile topbar jika belum ada
+        if (!document.getElementById('mobile-topbar')) {
+            const topbar = document.createElement('header');
+            topbar.id = 'mobile-topbar';
+            topbar.className = 'mobile-topbar';
+            topbar.innerHTML = `
+                <div class="mobile-topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Buka menu navigasi">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="mobile-topbar-brand">
+                        <img src="/assets/Logo_TK.png" alt="Logo LABSMART" onerror="this.src='https://ui-avatars.com/api/?name=LABSMART&background=18302b&color=fff'">
+                        <div class="mobile-topbar-brand-text">
+                            <strong>LABSMART</strong>
+                            <span id="mobile-topbar-sub">Sistem Sekolah</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mobile-topbar-avatar" id="mobile-topbar-avatar" title="Profil Pengguna">U</div>
+            `;
+            document.body.insertBefore(topbar, document.body.firstChild);
+        }
+
+        // 2. Inject backdrop drawer jika belum ada
+        let backdrop = document.getElementById('sidebar-backdrop');
+        if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.id = 'sidebar-backdrop';
+            backdrop.className = 'sidebar-backdrop';
+            document.body.appendChild(backdrop);
+        }
+
+        // 3. Inject tombol tutup di dalam .sidebar-brand jika belum ada
+        const brandEl = sidebar.querySelector('.sidebar-brand');
+        if (brandEl && !brandEl.querySelector('.sidebar-close-btn')) {
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'sidebar-close-btn';
+            closeBtn.setAttribute('aria-label', 'Tutup menu navigasi');
+            closeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            closeBtn.addEventListener('click', closeDrawer);
+            brandEl.appendChild(closeBtn);
+        }
+
+        function openDrawer() {
+            sidebar.classList.add('mobile-open');
+            backdrop.classList.add('active');
+            document.body.classList.add('mobile-drawer-open');
+        }
+
+        function closeDrawer() {
+            sidebar.classList.remove('mobile-open');
+            backdrop.classList.remove('active');
+            document.body.classList.remove('mobile-drawer-open');
+        }
+
+        const toggleBtn = document.getElementById('mobile-menu-toggle');
+        if (toggleBtn && !toggleBtn.dataset.bound) {
+            toggleBtn.dataset.bound = '1';
+            toggleBtn.addEventListener('click', function() {
+                if (sidebar.classList.contains('mobile-open')) {
+                    closeDrawer();
+                } else {
+                    openDrawer();
+                }
+            });
+        }
+
+        if (!backdrop.dataset.bound) {
+            backdrop.dataset.bound = '1';
+            backdrop.addEventListener('click', closeDrawer);
+        }
+
+        if (!sidebar.dataset.bound) {
+            sidebar.dataset.bound = '1';
+            sidebar.addEventListener('click', function(e) {
+                if (e.target.closest('.menu-item')) {
+                    closeDrawer();
+                }
+            });
+        }
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 900) {
+                closeDrawer();
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup);
+    } else {
+        setup();
+    }
+    window.__setupMobileSidebar = setup;
+})();
+
 window.renderAppSidebar = async function(activeKey) {
+    if (window.__setupMobileSidebar) window.__setupMobileSidebar();
     try {
         const res = await fetch('/api/me', { cache: 'no-store' });
         if (!res.ok) {
@@ -20,8 +123,15 @@ window.renderAppSidebar = async function(activeKey) {
         const nameEls = document.querySelectorAll('#user-display-name, #user-name');
         nameEls.forEach(el => el.textContent = uname);
 
-        const avatarEls = document.querySelectorAll('#avatar-initial, #user-avatar');
+        const avatarEls = document.querySelectorAll('#avatar-initial, #user-avatar, #mobile-topbar-avatar');
         avatarEls.forEach(el => el.textContent = uname.charAt(0).toUpperCase());
+
+        const mobileSubEl = document.getElementById('mobile-topbar-sub');
+        if (mobileSubEl) {
+            if (role === 'admin') mobileSubEl.textContent = 'Panel Administrator';
+            else if (role === 'guru') mobileSubEl.textContent = 'Ruang Pendidik';
+            else if (role === 'orang_tua') mobileSubEl.textContent = 'Portal Orang Tua';
+        }
 
         const roleEls = document.querySelectorAll('#user-role-label, .profile-role');
         roleEls.forEach(el => {

@@ -757,6 +757,28 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
+
+        @media (max-width: 600px) {
+            .toolbar {
+                padding: 16px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toolbar-left {
+                min-width: 0;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box {
+                max-width: 100%;
+                width: 100%;
+            }
+            .filter-select, .btn-tambah {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 

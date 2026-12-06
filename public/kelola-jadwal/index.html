@@ -673,6 +673,31 @@
             color: #16a34a;
             border: 1px solid #bbf7d0;
         }
+
+        @media (max-width: 900px) {
+            .top-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .days-filter {
+                width: 100%;
+                max-width: 100%;
+            }
+            .toolbar-right {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            .select-filter-kelas,
+            .btn-tambah {
+                flex: 1;
+                justify-content: center;
+            }
+            .card-inner-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 <body>
